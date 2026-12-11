@@ -275,7 +275,7 @@ def align_images_lsm_scarce(image1_matrix, image2_matrix, image_transform, refer
     if np.var(moved_image2_matrix) < 1e-10:
         raise ValueError(
             "Alignment produced an image with nearly constant values (very low variance). "
-            "This may indicate that the transformation matrix is invalid or the control points are insufficient. "
+            "This may indicate that the transformation matrix is invalid or the quality of control points is insufficient. "
             "Try adjusting alignment parameters: reduce control_cell_size, lower cross_correlation_threshold_alignment, "
             "or provide a proper stable_area polygon."
         )
