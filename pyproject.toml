@@ -15,7 +15,6 @@ maintainers = [
 ]
 readme = "README.md"
 requires-python = ">=3.11,<3.16"
-# ToDo: Adjust dependencies section
 dependencies = [
     "geocube>=0.7.1",
     "geopandas>=1.2.0",
@@ -30,7 +29,8 @@ dependencies = [
     "scikit-learn>=1.9.1",
     "shapely>=2.2.0",
     "tqdm>=4.67.1",
-    "pytest>=9.0.0"
+    "pytest>=9.0.0",
+    "affine>=3.0"
 ]
 
 [project.scripts]

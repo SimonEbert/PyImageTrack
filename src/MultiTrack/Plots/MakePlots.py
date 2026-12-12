@@ -239,8 +239,8 @@ def plot_movement_of_points(raster_matrix: np.ndarray | None, raster_transform, 
                     continue
                 arrow_x = float(arrow_point.geometry.x.iloc[0])
                 arrow_y = float(arrow_point.geometry.y.iloc[0])
-                dx = float(arrow_point["movement_column_direction"].values)
-                dy = float(-arrow_point["movement_row_direction"].values)
+                dx = float(arrow_point["movement_column_direction"].values.item())
+                dy = float(-arrow_point["movement_row_direction"].values.item())
                 norm = np.hypot(dx, dy)
                 if norm == 0:
                     continue

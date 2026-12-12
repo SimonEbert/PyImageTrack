@@ -3,7 +3,7 @@ import pytest
 from scipy.interpolate import RectBivariateSpline
 from scipy.ndimage import gaussian_filter
 
-from PyImageTrack.ImageTracking.ImageInterpolator import ImageInterpolator
+from MultiTrack.ImageTracking.ImageInterpolator import ImageInterpolator
 
 
 @pytest.fixture
