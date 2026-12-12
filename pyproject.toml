@@ -3,7 +3,7 @@ requires = ["setuptools>=61", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "PyImageTrack"
+name = "MultiTrack"
 version = "0.2"
 description = "A Python library for image tracking on rock glaciers"
 authors = [
@@ -14,37 +14,35 @@ maintainers = [
   { name = "Lisa Rehn" },
 ]
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.16"
 # ToDo: Adjust dependencies section
 dependencies = [
     "geocube>=0.7.1",
-    "geopandas>=1.1.2",
-    "matplotlib>=3.9.2",
-    "numpy>=2.1.1",
-    "opencv-python>4.12",
-    "pandas>=2.2.2",
-    "rasterio>=1.4.3",
+    "geopandas>=1.2.0",
+    "matplotlib>=3.11.2",
+    "numpy>=2.4.6",
+    "opencv-python>=5.1.0.95",
+    "pandas>=3.1.1",
+    "rasterio>=1.4.4",
     "requests>=2.32.4",
-    "scipy>=1.14.1",
-    "scikit-image>=0.25.2",
-    "scikit-learn>=1.6.1",
-    "shapely>=2.0.6",
+    "scipy>=1.17.1",
+    "scikit-image>=0.26.0",
+    "scikit-learn>=1.9.1",
+    "shapely>=2.2.0",
     "tqdm>=4.67.1",
-    "tomli>=2.0.1; python_version < \"3.11\"",
     "pytest>=9.0.0"
-    # Note: tomli is only needed for Python < 3.11, but kept for compatibility
 ]
 
 [project.scripts]
-pyimagetrack-run = "PyImageTrack.run_pipeline:main"
-pyimagetrack-batch = "PyImageTrack.BatchProcessor:main"
+multitrack-run = "MultiTrack.run_pipeline:main"
+multitrack-batch = "MultiTrack.BatchProcessor:main"
 
 [tool.setuptools]
 include-package-data = true
 
 [tool.setuptools.packages.find]
 where = ["src"]
-include = ["PyImageTrack*"]
+include = ["MultiTrack*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

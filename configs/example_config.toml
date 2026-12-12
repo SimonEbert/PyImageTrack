@@ -1,5 +1,5 @@
 # ==============================================================================
-# PyImageTrack Configuration File
+# MultiTrack Configuration File
 # ==============================================================================
 # This configuration file controls all parameters for the image tracking pipeline.
 # Sections are organized in the order of the processing workflow.
@@ -48,42 +48,46 @@ pairs_csv_path = "image_pairs.csv"
 # Use "none" to disable the custom mask.
 image_mask_path = "none"
 
-[polygons]
-# Vector file defining the stable area (no expected movement).
-# Supported formats: Shapefile (.shp), GeoJSON (.geojson/.json), GeoPackage (.gpkg).
+[geometry]
+# Vector file defining the reference geometry (no expected movement).
+# Point geometries are tracked directly. Polygon geometries are used to generate
+# reference points. Supported formats: Shapefile (.shp), GeoJSON (.geojson/.json),
+# FlatGeobuf (.fgb), or GeoPackage (.gpkg).
 # Searched recursively in input_folder and subdirectories. If not found there,
 # an absolute path can be used. Cannot be in multiple locations.
-# Used for image alignment - stable areas provide reliable control points
-# Can be set to "none" to use image_bounds minus moving_area as stable area
-# (this assumes all areas outside the moving area are stable; alignment quality may be
+# Used for image alignment - reference geometry provides reliable control points.
+# Can be set to "none" to use image bounds minus the tracking geometry as reference geometry
+# (this assumes all areas outside the tracking geometry are stable; alignment quality may be
 #  slightly lower but can be improved by increasing number_of_control_points)
 #
 # NOTE: Wildcard pattern (*) is supported for batch processing mode.
 # The * will be replaced with the identifier when processing in batch mode.
-# Example: "stable_area_*.shp" will load "stable_area_9109.shp" for identifier "9109"
+# Example: "reference_geometry_*.shp" will load "reference_geometry_9109.shp" for identifier "9109"
 # Wildcard patterns are only valid when an identifier is provided (batch mode).
-# Stable area vector files can contain one or multiple singlepart polygons; they are
-# combined into one reference area for alignment.
-stable_area_filename = "stable_area.shp"
+# Reference geometry files can contain points or one or multiple singlepart polygons.
+# Polygon features are combined into one reference geometry for alignment.
+reference_geometry_filename = "reference_geometry.shp"
 
-# Vector file defining the moving area (where movement is expected).
-# Supported formats: Shapefile (.shp), GeoJSON (.geojson/.json), GeoPackage (.gpkg).
+# Vector file defining the tracking input.
+# Point geometries are tracked directly. Polygon geometries are used to generate
+# tracking points. Supported formats: Shapefile (.shp), GeoJSON (.geojson/.json),
+# FlatGeobuf (.fgb), or GeoPackage (.gpkg).
 # Searched recursively in input_folder and subdirectories. If not found there,
 # an absolute path can be used. Cannot be in multiple locations.
-# Used to define the region of interest for tracking
+# Used to define the input geometry for movement tracking.
 #
 # NOTE: Wildcard pattern (*) is supported for batch processing mode.
 # The * will be replaced with the identifier when processing in batch mode.
-# Example: "moving_area_*.shp" will load "moving_area_9109.shp" for identifier "9109"
+# Example: "tracking_geometry_*.shp" will load "tracking_geometry_9109.shp" for identifier "9109"
 # Wildcard patterns are only valid when an identifier is provided (batch mode).
 # Moving area vector files can contain one or multiple singlepart polygons. Provide an
 # ID column to split stats by polygon; missing IDs will be auto-filled with row indices.
-moving_area_filename = "moving_area.shp"
+tracking_geometry_filename = "tracking_geometry.shp"
 
-# Name of the ID column in the moving-area vector file. Default is "moving_id". If missing
+# Name of the ID column in the tracking geometry vector file. Default is "tracking_id". If missing
 # or empty for some polygons, IDs are filled with the polygon row index (as string) and a
 # warning is issued. Stats/valid fractions are reported per ID.
-moving_id_column = "moving_id"
+tracking_geometry_id_column = "tracking_id"
 
 # Buffer length, which can optionally be used for cropping the underlying images to a smaller size. This option allows to
 # use the same base image for the analysis of multiple areas in its extent. If the area of interest is significantly
@@ -106,26 +110,33 @@ mode = "custom"
 # Settings for image preprocessing and enhancement.
 
 [image]
+# Image bands used for enhancement, alignment, and tracking (zero-based indices).
 image_bands = [0,1,2]
 
-[no_georef]
-# Set to true ONLY when processing non-georeferenced images (e.g., JPG photos)
-# For orthorectified images (GeoTIFF), keep this false
-use_no_georeferencing = false
+[processing_mode]
+# Select the processing mode: orthorectified, pixel, or 3d.
+# orthorectified: georeferenced orthorectified images.
+# pixel: non-georeferenced 2D images; movement is handled in pixels.
+# 3d: non-georeferenced images with depth maps; 3D displacement is calculated.
+mode = "orthorectified"
 
-# Pixel size in CRS units when use_no_georeferencing = true
-# Example: 1.0 means 1 pixel = 1 unit (meter/foot depending on CRS)
-fake_pixel_size = 1.0
-
-# Set to true to apply camera lens undistortion before tracking
-# Requires camera calibration parameters
-undistort_image = false
-# In this case, the camera intrinsics matrix and the distortion coefficients are needed
+[camera]
+# Camera geometry used for 3D reconstruction and image undistortion.
+# Required for processing_mode.mode = "3d".
+# Expected format: 3x3 matrix [[fx, 0, cx], [0, fy, cy], [0, 0, 1]].
 camera_intrinsics_matrix = "none"
+# Optional radial and tangential lens distortion parameters.
+# Expected format: [k1, k2] or [k1, k2, p1, p2].
+# Provided values enable automatic undistortion.
+# Use "none" for already undistorted images.
 camera_distortion_coefficients = "none"
-convert_to_3d_displacement = false
-# If the positions should be transformed from the camera coordinate system to a different 3d coordinate system, specify
-# the respective transform here
+
+[tracking_3d]
+# Used only when processing_mode.mode = "3d".
+# Matching depth rasters are expected in the "Depth_images" subfolder
+# with the suffix "_depth.tiff".
+# Example: image_2020.jpg -> Depth_images/image_2020_depth.tiff
+# Optional 4x4 transform from camera coordinates to another 3D coordinate system.
 camera_to_3d_coordinates_transform = "none"
 
 [downsampling]
@@ -139,10 +150,15 @@ downsample_factor = 1
 # be used to obtain the final results
 do_alignment = true      # Co-register image pairs
 do_tracking = true       # Detect movement between images
-do_lod_calculation = true# Calculate a level of detection from displacements of randomly distributed points in the stable area
+do_lod_calculation = true# Calculate a level of detection from displacements of randomly distributed points in the reference area
 do_filtering = true      # Remove outliers from tracking results
 
 [image_enhancement]
+# Band handling: replace, append, or append_no_originals.
+# In append modes, every enhancement step is applied independently to the
+# original selected bands and its result is added as a new band group.
+# With "append", the cache preview files aligned_image and master_image also contain all bands.
+band_mode = "replace"
 # Available enhancement steps: "mask", "clahe", "percentile_stretch", "adaptive_gamma",
 # "histogram_matching", "local_contrast_normalization", "multi_scale_retinex",
 # "difference_of_gaussians", "unsharp_masking", "naof", "gradient_magnitude".
@@ -235,10 +251,6 @@ maximal_alignment_movement = "none"
 # Parameters for detecting movement between aligned image pairs.
 
 [tracking]
-# Image band(s) to use for tracking (0 = first band, typically grayscale)
-# For RGB images: 0=red, 1=green, 2=blue
-image_bands = 0
-
 # Distance between tracked points in pixels (grid spacing)
 # Smaller values = more points but slower processing
 distance_of_tracked_points_px = 100
@@ -301,7 +313,7 @@ use_adaptive_tracking_window = false
 
 [filter]
 # Level of Detection (LoD) - minimum detectable movement threshold
-# Quantile of movement magnitudes used to define the LoD: Percentage of points in the stable area that need to display a
+# Quantile of movement magnitudes used to define the LoD: Percentage of points in the reference area that need to display a
 # lower displacement in order for a tracked movement to be considered significant
 # Must be between 0.0 and 1.0
 # Higer value = More conservative filtering of tracked points
@@ -370,10 +382,6 @@ maximal_fraction_depth_change_of_3d_displacement = 0.8
 # Control what outputs are generated and how they are formatted.
 
 [output]
-# If true: additionally write a true-color aligned image
-# Useful for visual inspection of alignment quality
-write_truecolor_aligned = false
-
 # If true: display interactive plots during processing (requires graphical display)
 # Plots are always saved as JPG regardless of this setting
 # Set to false for headless environments (e.g., servers, WSL without X11)
@@ -404,6 +412,10 @@ use_tracking_cache = true    # Cache tracking results, only used if do_tracking 
 use_lod_cache = false         # Cache Level of Detection calculations, only used if do_lod_calculation = true
 
 [save]
+# If true: additionally write a true-color aligned image
+# Useful for visual inspection of alignment quality
+write_truecolor_aligned = false
+
 # List of output files to generate. Available options:
 #
 # Tracking results:

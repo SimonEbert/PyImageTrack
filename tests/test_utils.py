@@ -5,10 +5,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from PyImageTrack.DataProcessing.ImagePreprocessing import convert_to_uint16
-from PyImageTrack.DataProcessing.ImagePreprocessing import check_channels_compatible, harmonize_dtypes
-from PyImageTrack.Cache import alignment_cache_paths, lod_cache_paths, tracking_cache_paths
-from PyImageTrack.Utils import (
+from MultiTrack.DataProcessing.ImagePreprocessing import convert_to_uint16
+from MultiTrack.DataProcessing.ImagePreprocessing import check_channels_compatible, harmonize_dtypes
+from MultiTrack.Cache import alignment_cache_paths, lod_cache_paths, tracking_cache_paths
+from MultiTrack.Utils import (
     extract_identifier,
     make_effective_extents_from_deltas,
     normalize_image_shape,

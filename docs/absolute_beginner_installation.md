@@ -1,13 +1,13 @@
 # Absolute Beginner Installation (CLI)
 
-This guide explains how to install PyImageTrack from scratch.
+This guide explains how to install MultiTrack from scratch.
 It assumes no prior Python or Git experience.
 
 ---
 
 ## Linux (Ubuntu / Debian-based)
 
-Install Python and Git:
+Install Python 3.11–3.15 and Git:
 ```bash
 sudo apt update
 sudo apt upgrade # optional, confirm with "y"
@@ -17,8 +17,8 @@ sudo apt install -y python3 python3-venv python3-pip git
 Download the repository:
 ```bash
 cd ~
-git clone https://github.com/lisasophie/PyImageTrack.git
-cd PyImageTrack
+git clone https://github.com/lisasophie/MultiTrack.git
+cd MultiTrack
 ```
 
 Create and activate a virtual environment:
@@ -42,7 +42,7 @@ The example files are placeholders and are not runnable until valid images, shap
 
 Run the pipeline with a config:
 ```bash
-pyimagetrack-run --config configs/your_config.toml
+multitrack-run --config configs/your_config.toml
 ```
 
 ---
@@ -50,7 +50,7 @@ pyimagetrack-run --config configs/your_config.toml
 ## Windows (PowerShell)
 
 Install Python:
-- Download Python 3.11 (64-bit) from https://www.python.org/downloads/windows/. Make sure it is really the correct version of Python and not the latest release!
+- Download any supported Python version from https://www.python.org/downloads/windows/: Python 3.11, 3.12, 3.13, 3.14, or 3.15 (64-bit).
 - During installation, check **"Add python.exe to PATH"**
 - After successful installation, check **"Disable path length limit"**
 
@@ -61,8 +61,8 @@ Install Git:
 Download the repository:
 ```powershell
 cd "$env:USERPROFILE\Documents"
-git clone https://github.com/lisasophie/PyImageTrack.git
-cd PyImageTrack
+git clone https://github.com/lisasophie/MultiTrack.git
+cd MultiTrack
 ```
 
 Create and activate a virtual environment:
@@ -91,14 +91,14 @@ The example files are placeholders and are not runnable until valid images, shap
 
 Run the pipeline with a config:
 ```powershell
-pyimagetrack-run --config configs\your_config.toml
+multitrack-run --config configs\your_config.toml
 ```
 
 ---
 
 ## Quickstart (Every Run)
 
-After installation, these are the steps you repeat each time you want to run PyImageTrack.
+After installation, these are the steps you repeat each time you want to run MultiTrack.
 
 For a first run, use a completed example configuration. The configuration, input folder, and output folder use matching names:
 
@@ -110,16 +110,16 @@ output/00_example_two_images/
 
 Linux:
 ```bash
-cd ~/PyImageTrack
+cd ~/MultiTrack
 source .venv/bin/activate
-pyimagetrack-run --config configs/00_example_two_images.toml
+multitrack-run --config configs/00_example_two_images.toml
 ```
 
 Windows (PowerShell):
 ```powershell
-cd $env:USERPROFILE\Documents\PyImageTrack
+cd $env:USERPROFILE\Documents\MultiTrack
 .\.venv\Scripts\activate
-pyimagetrack-run --config configs\00_example_two_images.toml
+multitrack-run --config configs\00_example_two_images.toml
 ```
 
 For your own data, copy an example TOML file, change its input and output paths, and adjust the processing parameters as needed.
@@ -128,22 +128,25 @@ For your own data, copy an example TOML file, change its input and output paths,
 
 ## Command-Line Options
 
-The `pyimagetrack-run` command supports the following options:
+The `multitrack-run` command supports the following options:
 
 - `--config` (required): Path to TOML configuration file
 - `--verbose`: Enable verbose output with detailed information about processing steps
 - `--quiet`: Enable quiet mode with minimal output (only essential messages)
+- `--no-color`: Disable colored terminal output
+- `--log-file PATH`: Write logs to a specific file
+- `--log-level LEVEL`: Set file logging verbosity (`DEBUG`, `INFO`, `WARNING`, `ERROR`, or `CRITICAL`)
 
 ### Examples
 
 Run with verbose output:
 ```bash
-pyimagetrack-run --config configs/your_config.toml --verbose
+multitrack-run --config configs/your_config.toml --verbose
 ```
 
 Run in quiet mode (minimal output):
 ```bash
-pyimagetrack-run --config configs/your_config.toml --quiet
+multitrack-run --config configs/your_config.toml --quiet
 ```
 
 ---
@@ -156,10 +159,10 @@ Check and update these entries:
 - `paths.input_folder`: folder that contains the input images
 - `paths.date_csv_path`: CSV file with image dates (or `"none"` if not used)
 - `paths.pairs_csv_path`: CSV file with image pairs (or `"none"` if not used)
-- `polygons.moving_area_filename` and `polygons.stable_area_filename`: vector files with moving / stable area (`.shp`, `.geojson`, `.json`, or `.gpkg`)
-- Stable-area vector files can contain one or multiple singlepart polygons; they are merged into one reference area for alignment.
-- Moving-area vector files can contain one or multiple polygons. Provide an ID column to report stats per polygon; missing IDs are filled with the row index. Use `polygons.moving_id_column` to choose the ID column name (default: `moving_id`).
-- **Optional fallback**: If `stable_area_filename` is set to `"none"` or the file doesn't exist, the system will automatically use `image_bounds minus moving_area` as the stable area. This assumes all areas outside the moving area are stable. Alignment quality may be slightly lower but can be improved by increasing `number_of_control_points`.
+- `geometry.tracking_geometry_filename` and `geometry.reference_geometry_filename`: vector files with tracking geometry / reference geometry (`.shp`, `.geojson`, `.json`, `.fgb`, or `.gpkg`). Tracking points and reference points are used directly; polygons generate points.
+- Reference geometry files can contain points or one or multiple singlepart polygons; polygon features are combined for alignment.
+- Tracking geometry files can contain points or one or multiple polygons. Provide an ID column to report stats per polygon; missing IDs are filled with the row index. Use `geometry.tracking_geometry_id_column` to choose the ID column name (default: `tracking_id`).
+- **Optional fallback**: If `reference_geometry_filename` is set to `"none"` or the file doesn't exist, the system will automatically use image bounds as the reference geometry for point-based tracking input.
 
 Example (from `configs/example_config.toml`):
 ```toml
@@ -168,9 +171,9 @@ input_folder = "../input/hillshades"
 date_csv_path = "../input/hillshades/image_dates.csv"
 pairs_csv_path = "../input/hillshades/image_pairs.csv"
 
-[polygons]
-stable_area_filename = "stable_area.shp"
-moving_area_filename = "moving_area.shp"
+[geometry]
+reference_geometry_filename = "reference_geometry.shp"
+tracking_geometry_filename = "tracking_geometry.shp"
 ```
 
 ---
@@ -256,7 +259,7 @@ Date tokens in filenames and CSV files are parsed flexibly:
 For processing multiple configurations with automatic filtering based on identifiers, use the batch processing command:
 
 ```bash
-pyimagetrack-batch \
+multitrack-batch \
   --table-a path/to/table_a.csv \
   --config-col config_name \
   --class-col-a class \
@@ -312,12 +315,12 @@ Configuration files support wildcard patterns for vector file names. The `*` wil
 
 **Example configuration:**
 ```toml
-[polygons]
-stable_area_filename = "stable_area_*.shp"
-moving_area_filename = "moving_area_*.shp"
+[geometry]
+reference_geometry_filename = "reference_geometry_*.shp"
+tracking_geometry_filename = "tracking_geometry_*.shp"
 ```
 
-For identifier `9109`, this will load `stable_area_9109.shp` and `moving_area_9109.shp`.
+For identifier `9109`, this will load `reference_geometry_9109.shp` and `tracking_geometry_9109.shp`.
 
 **Note:** Wildcard patterns are only valid when processing in batch mode with an identifier specified.
 
@@ -331,7 +334,7 @@ For identifier `9109`, this will load `stable_area_9109.shp` and `moving_area_91
    - Processes each identifier separately using the configuration
    - Replaces wildcards (`*`) in vector file names with the identifier
 
-**Stable / Moving Areas:**
-- Stable-area vector files can include one or multiple singlepart polygons; they are merged into one reference area for alignment.
-- Moving-area vector files can include one or multiple polygons. Provide an ID column to report stats per polygon; missing IDs are filled with the row index.
-- Use `polygons.moving_id_column` to choose the ID column name (default: `moving_id`).
+**Reference / Tracking Geometry:**
+- Reference geometry files can include one or multiple singlepart polygons; they are combined into one reference geometry for alignment.
+- Tracking geometry files can include one or multiple polygons. Provide an ID column to report statistics per polygon; missing IDs are filled with row indices.
+- Use `geometry.tracking_geometry_id_column` to choose the ID column name (default: `tracking_id`).

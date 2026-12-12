@@ -1,6 +1,6 @@
 # Example workflows
 
-PyImageTrack includes two example workflows for getting started. The examples use the same structure as the regular project data:
+MultiTrack includes two example workflows for getting started. The examples use the same structure as the regular project data:
 
 ```text
 configs/<example>.toml
@@ -25,17 +25,17 @@ Expected input files:
 ```text
 image_01.tif
 image_02.tif
-moving_area.shp
-moving_area.shx
-moving_area.dbf
-moving_area.prj
-stable_area.shp
-stable_area.shx
-stable_area.dbf
-stable_area.prj
+tracking_geometry.shp
+tracking_geometry.shx
+tracking_geometry.dbf
+tracking_geometry.prj
+reference_geometry.shp
+reference_geometry.shx
+reference_geometry.dbf
+reference_geometry.prj
 ```
 
-This example is intended to explain the basic PyImageTrack workflow without an image-date table or a custom image-pair table.
+This example is intended to explain the basic MultiTrack workflow without an image-date table or a custom image-pair table.
 
 ## Example 01: Image series
 
@@ -54,14 +54,14 @@ image_01.tif
 image_02.tif
 image_03.tif
 image_dates.csv
-moving_area.shp
-moving_area.shx
-moving_area.dbf
-moving_area.prj
-stable_area.shp
-stable_area.shx
-stable_area.dbf
-stable_area.prj
+tracking_geometry.shp
+tracking_geometry.shx
+tracking_geometry.dbf
+tracking_geometry.prj
+reference_geometry.shp
+reference_geometry.shx
+reference_geometry.dbf
+reference_geometry.prj
 ```
 
 This example is intended to explain processing of a time series and the use of `image_dates.csv`. The exact CSV format must match the format documented in the main user documentation.
@@ -76,7 +76,7 @@ input/02_example_non_georeferenced/
 output/02_example_non_georeferenced/
 ```
 
-Expected input files include JPEG images, `image_pairs.csv`, and the moving-area and stable-area shapefile components. The configuration will use the non-georeferenced workflow and will require camera parameters.
+Expected input files include JPEG images, `image_pairs.csv`, and the tracking-geometry and reference-geometry shapefile components. The configuration uses `processing_mode.mode = "pixel"` and can require camera parameters when lens undistortion is enabled.
 
 Depth images and 3D displacement conversion are intentionally not included yet.
 

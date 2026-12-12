@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from PyImageTrack.DataProcessing.ImageEnhancement import (
+from MultiTrack.DataProcessing.ImageEnhancement import (
     ImageProcessingState,
     apply_image_enhancement_state,
     normalize_image_enhancement,
@@ -107,7 +107,7 @@ def test_percentile_stretch_rejects_invalid_percentiles(parameters):
 
 
 def test_adaptive_gamma_matches_wang_equations():
-    from PyImageTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
+    from MultiTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
 
     image = np.array([[0.0, 2.0, 4.0]], dtype=np.float32)
     config = {"image_enhancement": {"steps": ["adaptive_gamma"]}}
@@ -121,7 +121,7 @@ def test_adaptive_gamma_matches_wang_equations():
 
 
 def test_adaptive_gamma_processes_channels_and_images_independently():
-    from PyImageTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
+    from MultiTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
 
     image = np.array([
         [[0, 2], [4, 4]],
@@ -138,7 +138,7 @@ def test_adaptive_gamma_processes_channels_and_images_independently():
 
 
 def test_adaptive_gamma_excludes_masked_and_invalid_pixels():
-    from PyImageTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
+    from MultiTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
 
     image = np.array([[1.0, 3.0, np.nan, 100.0]])
     mask = np.array([[True, True, False, False]])
@@ -153,7 +153,7 @@ def test_adaptive_gamma_excludes_masked_and_invalid_pixels():
 
 
 def test_adaptive_gamma_rejects_negative_valid_intensities():
-    from PyImageTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
+    from MultiTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
 
     steps = normalize_image_enhancement({"image_enhancement": {
         "steps": ["adaptive_gamma"], "adaptive_gamma": True,
@@ -190,7 +190,7 @@ def test_multi_scale_retinex_rejects_invalid_sigmas(sigmas):
 
 def test_difference_of_gaussians_uses_independent_scales_and_preserves_signed_output():
     from scipy.ndimage import gaussian_filter
-    from PyImageTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
+    from MultiTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
 
     image = np.zeros((9, 9), dtype=np.float32)
     image[4, 4] = 10.0
@@ -210,7 +210,7 @@ def test_difference_of_gaussians_uses_independent_scales_and_preserves_signed_ou
 
 def test_unsharp_masking_matches_gaussian_reference_and_processes_bands_independently():
     from scipy.ndimage import gaussian_filter
-    from PyImageTrack.DataProcessing.ImageEnhancement import (
+    from MultiTrack.DataProcessing.ImageEnhancement import (
         apply_image_enhancement_state,
         normalize_image_enhancement,
     )
@@ -226,7 +226,7 @@ def test_unsharp_masking_matches_gaussian_reference_and_processes_bands_independ
 
 
 def test_unsharp_masking_excludes_masked_extreme_values_and_validates_parameters():
-    from PyImageTrack.DataProcessing.ImageEnhancement import (
+    from MultiTrack.DataProcessing.ImageEnhancement import (
         apply_image_enhancement_state,
         normalize_image_enhancement,
     )
@@ -244,7 +244,7 @@ def test_unsharp_masking_excludes_masked_extreme_values_and_validates_parameters
 
 
 def test_difference_of_gaussians_is_bandwise_and_mask_aware():
-    from PyImageTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
+    from MultiTrack.DataProcessing.ImageEnhancement import apply_image_enhancement_state
 
     image = np.ones((2, 7, 7), dtype=np.float32)
     image[1] *= 4

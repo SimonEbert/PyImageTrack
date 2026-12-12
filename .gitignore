@@ -39,7 +39,7 @@ output/*
 plans/
 
 # obsolete code
-src/PyImageTrack/Obsolete_Code/
+src/MultiTrack/Obsolete_Code/
 
 # local artifacts
 wsl

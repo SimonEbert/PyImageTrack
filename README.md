@@ -1,6 +1,6 @@
-# PyImageTrack / MultiTrack
+# MultiTrack
 
-PyImageTrack is a Python library implementing feature tracking approaches based on the normalized cross-correlation and
+MultiTrack is a Python library implementing feature tracking approaches based on the normalized cross-correlation and
 least-squares matching for usage on rock glaciers.
 
 ## Features
@@ -15,13 +15,13 @@ least-squares matching for usage on rock glaciers.
 	--> For this the respective shapefiles must be in image coordinates and have no valid CRS. This can be achieved by
 deleting the "filename.prj" file from the folder where the "filename.shp" file is stored
 - Optional 3D displacement from depth images when working with non-georeferenced photos
-- Full documentation: `docs/pyimagetrack_documentation.md`
+- Full documentation: `docs/multitrack_documentation.md`
 - Absolute beginner installation + quickstart + input file layout: `docs/absolute_beginner_installation.md`
 - Config templates: `configs/`
 
 ## Output File Levels
 
-PyImageTrack outputs movement data in three processing levels (L0-L2):
+MultiTrack outputs movement data in three processing levels (L0-L2):
 
 - **L0 (Raw)**: All tracked points with no filtering applied
 - **L1 (LoD-filtered)**: Points above the Level of Detection threshold (includes outliers)
@@ -43,7 +43,7 @@ Follow the steps for your platform.
    ```
 3) Run the pipeline with a config:
    ```bash
-   pyimagetrack-run --config configs/your_config.toml
+   multitrack-run --config configs/your_config.toml
    ```
 
 ### Windows (PowerShell)
@@ -58,11 +58,12 @@ Follow the steps for your platform.
    ```
 3) Run the pipeline with a config:
    ```powershell
-   pyimagetrack-run --config configs/your_config.toml
+   multitrack-run --config configs/your_config.toml
    ```
 
 Notes:
-- Performance of PyImageTrack is better on Linux than Windows.
+- Performance of MultiTrack is better on Linux than Windows.
+- Supported Python versions are 3.11, 3.12, 3.13, 3.14, and 3.15.
 - Input filenames must contain a date token (e.g., `YYYY-MM-DD`, `YYYYMMDD`, or `YYYYMMDD-HHMMSS`). The date token can appear anywhere in the filename (e.g., `HS_2008_09_01.tif` will extract `2008_09_01` as the date).
 
 ## Batch Processing
@@ -70,7 +71,7 @@ Notes:
 For processing multiple configurations with automatic filtering based on identifiers, use the batch processing command:
 
 ```bash
-pyimagetrack-batch \
+multitrack-batch \
   --table-a path/to/table_a.csv \
   --config-col config_name \
   --class-col-a class \
@@ -136,19 +137,19 @@ Configuration files support wildcard patterns for vector file names. Supported f
 
 **Example configuration:**
 ```toml
-[polygons]
-stable_area_filename = "stable_area_*.shp"
-moving_area_filename = "moving_area_*.shp"
+[geometry]
+reference_geometry_filename = "reference_geometry_*.shp"
+tracking_geometry_filename = "tracking_geometry_*.shp"
 ```
 
-For identifier `9109`, this will load `stable_area_9109.shp` and `moving_area_9109.shp`.
+For identifier `9109`, this will load `reference_geometry_9109.shp` and `tracking_geometry_9109.shp`.
 
 **Note:** Wildcard patterns are only valid when processing in batch mode with an identifier specified.
 
-**Stable / Moving Areas:**
-- Stable-area vector files can include one or multiple singlepart polygons; they are merged into one reference area for alignment.
-- Moving-area vector files can include one or multiple polygons. Provide an ID column to report stats per polygon; missing IDs are filled with the row index.
-- Use `polygons.moving_id_column` to choose the ID column name (default: `moving_id`).
+**Reference / Tracking Geometry:**
+- Reference geometry files can include one or multiple singlepart polygons; they are combined into one reference geometry for alignment.
+- Tracking geometry files can include points or one or multiple polygons. Provide an ID column to report stats per polygon; missing IDs are filled with the row index.
+- Use `geometry.tracking_geometry_id_column` to choose the ID column name (default: `tracking_id`).
 
 ## CSV File Formats
 
@@ -226,7 +227,7 @@ Date tokens in filenames and CSV files are parsed flexibly:
 
 ## Command-Line Options
 
-The `pyimagetrack-run` command supports the following options:
+The `multitrack-run` command supports the following options:
 
 - `--config` (required): Path to TOML configuration file
 - `--verbose`: Enable verbose output with detailed information about processing steps
@@ -236,12 +237,12 @@ The `pyimagetrack-run` command supports the following options:
 
 Run with verbose output:
 ```bash
-pyimagetrack-run --config configs/your_config.toml --verbose
+multitrack-run --config configs/your_config.toml --verbose
 ```
 
 Run in quiet mode (minimal output):
 ```bash
-pyimagetrack-run --config configs/your_config.toml --quiet
+multitrack-run --config configs/your_config.toml --quiet
 ```
 
 ## Project layout

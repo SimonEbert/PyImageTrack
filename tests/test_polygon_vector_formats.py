@@ -2,7 +2,7 @@ import geopandas as gpd
 import pytest
 from shapely.geometry import Polygon
 
-from PyImageTrack.run_pipeline import _read_polygon_vector
+from MultiTrack.run_pipeline import _read_polygon_vector
 
 
 @pytest.mark.parametrize("extension", [".geojson", ".gpkg"])

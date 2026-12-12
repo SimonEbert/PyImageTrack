@@ -8,15 +8,15 @@ from affine import Affine
 from shapely.geometry import Point
 from datetime import datetime
 
-from PyImageTrack.DataProcessing.ImagePreprocessing import (
+from MultiTrack.DataProcessing.ImagePreprocessing import (
     check_channels_compatible,
     harmonize_dtypes,
     harmonize_resolution,
 )
-from PyImageTrack.Utils import collect_pairs
-from PyImageTrack.run_pipeline import _get, _load_config, _require, _resolve_path
-from PyImageTrack.Cache import load_alignment_cache, save_alignment_cache
-from PyImageTrack.DataProcessing.DataPostprocessing import (
+from MultiTrack.Utils import collect_pairs
+from MultiTrack.run_pipeline import _get, _load_config, _require, _resolve_path
+from MultiTrack.Cache import load_alignment_cache, save_alignment_cache
+from MultiTrack.DataProcessing.DataPostprocessing import (
     filter_lod_points,
     prepare_tracking_results_for_filtering,
 )
@@ -60,6 +60,29 @@ def test_collect_pairs_uses_csv_dates_for_files_without_date_tokens(tmp_path: Pa
     assert date_user_string == {"survey_a": "2019-04-05", "survey_b": "2020-04-05"}
     assert dates == {"survey_a": datetime(2019,4,5), "survey_b": datetime(2020,4,5)}
     assert has_filename_time == {"survey_a": False, "survey_b": False}
+
+
+def test_collect_pairs_resolves_date_precision_in_custom_pairs(tmp_path: Path):
+    first = tmp_path / "20250823-140034-001.jpg"
+    second = tmp_path / "20250908-140033-001.jpg"
+    first.touch()
+    second.touch()
+    pairs_csv = tmp_path / "image_pairs.csv"
+    pairs_csv.write_text(
+        "date_earlier;date_later\n20250823;20250908\n",
+        encoding="utf-8",
+    )
+
+    pairs, files, *_ = collect_pairs(
+        str(tmp_path),
+        pairs_csv_path=str(pairs_csv),
+        pairing_mode="custom",
+        extensions=(".jpg",),
+    )
+
+    assert pairs == [("20250823T140034000000", "20250908T140033000000")]
+    assert files[pairs[0][0]] == str(first)
+    assert files[pairs[0][1]] == str(second)
 
 
 def test_config_loading_and_path_resolution_are_composable(tmp_path: Path):
