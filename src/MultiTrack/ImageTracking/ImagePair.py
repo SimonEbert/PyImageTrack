@@ -470,10 +470,16 @@ class ImagePair:
                 depth_image2_path = os.path.join(os.path.dirname(filename_2), "Depth_images", basename2
                                                  + "_depth.tiff")
                 
-                # The first depth image is required. If the second one is
-                # missing, reuse the first image as an explicit fallback.
+                # The first depth image is required (or can be taken as a generic depth_image.tiff from the respective
+                # folder). If the second one is missing, reuse the first image as an explicit fallback.
                 if not os.path.exists(depth_image1_path):
-                    raise FileNotFoundError(f"Depth image file does not exist: {depth_image1_path}")
+                    if os.path.exists(os.path.join(os.path.dirname(filename_1), "Depth_images", "depth_image.tiff")):
+                        console = get_console()
+                        depth_image1_path = os.path.join(os.path.dirname(filename_1), "Depth_images", "depth_image.tiff")
+                        console.warning("Did not find a corresponding depth image for the first image, but found "
+                                        "a generic file depth_image.tiff in the respective folder. Using this as depth image.")
+                    else:
+                        raise FileNotFoundError(f"Depth image file does not exist: {depth_image1_path}")
 
                 depth_image1 = rasterio.open(depth_image1_path, 'r').read()
                 depth_image1 = np.squeeze(depth_image1)
@@ -483,6 +489,7 @@ class ImagePair:
                 else:
                     depth_image2 = None
                     self.reuse_first_depth_image = True
+                    console = get_console()
                     console.warning(
                         "No depth image found for the second image. "
                         "The depth image of the first image will be reused; "
