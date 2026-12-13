@@ -442,7 +442,7 @@ def _resolve_common_crs(polygons_crs, image_path_1, image_path_2):
     return image_crs
 
 
-def run_from_config(config_path: str, verbose: bool = False, quiet: bool = False,
+def run_from_config(config_path: str | Path, verbose: bool = False, quiet: bool = False,
                     use_colors: bool = True, log_file: str = None,
                     log_level: str = 'INFO', log_max_bytes: int = 10 * 1024 * 1024,
                     log_backup_count: int = 5, identifier: Optional[str] = None):
