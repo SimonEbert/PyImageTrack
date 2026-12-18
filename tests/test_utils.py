@@ -44,19 +44,22 @@ def test_processing_hash_is_canonical_and_step_specific(tmp_path):
         ("2008_08_17_IDつ12345_az315.tif", "2008_08_17", None, datetime(2008, 8, 17)),
         ("2008_08_17_1430_id9109.tif", "2008_08_17", "9109", datetime(2008, 8, 17,14,30)),
         ("200803171430_id9109.tif", "200803171430", "9109", datetime(2008, 3, 17, 14, 30)),
+        ("Timelapse_image_2008-03-01.png", "2008-03-01",None, datetime(2008,3,1)),
         ("2008_03_id9109.tif", "2008_03", "9109", datetime(2008, 3, 1)),
         ("24_08_17_id9109.tif", "24_08_17", "9109", datetime(2024, 8, 17)),
         ("2008_08_17.tif", "2008_08_17", None, datetime(2008, 8, 17)),
         ("2008-08-17T08:22:17.001.tif", "2008-08-17T08:22:17.001", None, datetime(2008, 8, 17, 8,22,17,1000)),
         ("2008-08-17-08-22-13.tif", "2008-08-17-08-22_13", None, datetime(2008, 8, 17, 8,22,13)),
         ("2008-08-32.tif","2008-08-32", None, datetime(2008, 8, 1)),
+        ("IMG_17-03-2024.jpeg", "2024", None, datetime(2024,1,1))
     ],
 )
 def test_extract_and_parse_date(filename, datetime_user_string, identifier, expected_date):
 
     assert extract_identifier(filename) == identifier
     assert extract_datetime_from_token(filename)[0] == expected_date
-
+    with open("/home/simon/Documents/Promotion/Paper/Multitrack_Method_Paper/Figures/dateformats.csv",mode='a') as f:
+        f.write(filename + "," + datetime_user_string + "," + (extract_datetime_from_token(filename)[0]).strftime(format="%Y-%m-%d %H:%M:%S") + "," + str(identifier) + "\n")
 
 @pytest.mark.parametrize(
     "filename",

@@ -19,7 +19,7 @@
 # Define input/output paths and how images are paired for processing.
 
 [paths]
-# Directory containing input hillshade images
+# Directory containing input images
 # IMPORTANT: The input_folder and ALL its subdirectories are searched for images, CSVs, and vector files.
 # Files can be organized in any subfolder structure within this directory.
 # Duplicate filenames across different subfolders will cause an error.
